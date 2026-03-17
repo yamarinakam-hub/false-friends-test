@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хибні друзі перекладача — Тест</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --border: #DDD8CF;
+    --text: #1A1714;
+    --muted: #7A746B;
+    --accent: #2C5F8A;
+    --accent-light: #E8F0F7;
+    --green: #2A6B4A;
+    --green-light: #E6F4ED;
+    --red: #9B2C2C;
+    --red-light: #FAE8E8;
+    --amber: #7A4F1A;
+    --amber-light: #FDF3E3;
+    --purple: #5B3A8A;
+    --purple-light: #F0EBFA;
+    --teal: #1A6B5F;
+    --teal-light: #E6F4F2;
+  }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--text);
+    color: #F7F4EF;
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+  }
+
+  header h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    opacity: 0.65;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 14px 28px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* LIST */
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .filter-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Source Sans 3', sans-serif;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .filter-btn.on { background: var(--text); color: #F7F4EF; border-color: var(--text); }
+
+  .word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .word-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .word-en { font-weight: 600; font-size: 15px; color: var(--text); }
+  .word-ua { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 12px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .badge-real { background: var(--green-light); color: var(--green); }
+  .badge-partial { background: var(--amber-light); color: var(--amber); }
+  .badge-full { background: var(--red-light); color: var(--red); }
+  .badge-lexi { background: var(--accent-light); color: var(--accent); }
+  .badge-paronym { background: var(--purple-light); color: var(--purple); }
+
+  /* TEST */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+    border-radius: 3px;
+  }
+
+  .progress-label { font-size: 13px; color: var(--muted); min-width: 50px; }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+  }
+
+  .q-word {
+    font-family: 'Merriweather', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .q-meta { font-size: 13px; color: var(--muted); margin-bottom: 1.25rem; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  @media (max-width: 500px) { .options { grid-template-columns: 1fr; } }
+
+  .opt {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Source Sans 3', sans-serif;
+    text-align: left;
+    color: var(--text);
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .opt:hover:not(:disabled) { background: var(--bg); border-color: #BEB8AF; }
+  .opt.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .opt.wrong { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .opt:disabled { cursor: default; }
+
+  .type-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.75rem; }
+
+  .type-btn {
+    padding: 7px 16px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Source Sans 3', sans-serif;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+
+  .type-btn:hover:not(:disabled) { background: var(--bg); }
+  .type-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .type-btn.wrong { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .type-btn:disabled { cursor: default; }
+
+  .explain {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--muted);
+    display: none;
+  }
+
+  .next-btn {
+    margin-top: 14px;
+    padding: 9px 22px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 500;
+    color: var(--text);
+    transition: all 0.15s;
+    display: none;
+  }
+
+  .next-btn:hover { background: var(--bg); }
+
+  .score-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .score-num {
+    font-family: 'Merriweather', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0.5rem 0;
+  }
+
+  .score-label { font-size: 14px; color: var(--muted); }
+
+  .restart-btn {
+    margin-top: 1.5rem;
+    padding: 10px 28px;
+    background: var(--text);
+    color: #F7F4EF;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 500;
+    transition: opacity 0.15s;
+  }
+
+  .restart-btn:hover { opacity: 0.85; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1.5rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Хибні друзі перекладача</h1>
+  <p>Список слів та інтерактивний тест · Англійська → Українська</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('list')">📖 Список слів</button>
+  <button class="tab" onclick="showTab('trans')">✏️ Тест: переклад</button>
+  <button class="tab" onclick="showTab('type')">🏷 Тест: тип слова</button>
+</div>
+
+<div class="container">
+  <div id="tab-list">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#2A6B4A"></div>Справжні інтернаціоналізми</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7A4F1A"></div>Часткові псевдо</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#9B2C2C"></div>Повні псевдо</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2C5F8A"></div>Лексикалізовані форми</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#5B3A8A"></div>Пароніми</div>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn on" onclick="filterType('all',this)">Усі</button>
+      <button class="filter-btn" onclick="filterType('real',this)">Справжні</button>
+      <button class="filter-btn" onclick="filterType('partial',this)">Часткові псевдо</button>
+      <button class="filter-btn" onclick="filterType('full',this)">Повні псевдо</button>
+      <button class="filter-btn" onclick="filterType('lexi',this)">Лексикалізовані</button>
+      <button class="filter-btn" onclick="filterType('paronym',this)">Пароніми</button>
+    </div>
+    <div class="word-grid" id="word-grid"></div>
+  </div>
+
+  <div id="tab-trans" style="display:none">
+    <div class="progress-row">
+      <span class="progress-label" id="trans-prog-label">1 / 20</span>
+      <div class="progress-bar"><div class="progress-fill" id="trans-prog-fill" style="width:0%"></div></div>
+      <span class="progress-label" style="text-align:right" id="trans-score-label">0 ✓</span>
+    </div>
+    <div id="trans-content"></div>
+  </div>
+
+  <div id="tab-type" style="display:none">
+    <div class="progress-row">
+      <span class="progress-label" id="type-prog-label">1 / 20</span>
+      <div class="progress-bar"><div class="progress-fill" id="type-prog-fill" style="width:0%"></div></div>
+      <span class="progress-label" style="text-align:right" id="type-score-label">0 ✓</span>
+    </div>
+    <div id="type-content"></div>
+  </div>
+</div>
+
+<script>
+const WORDS = [
+  {en:"norm",ua:"норма",type:"real"},
+  {en:"paradox",ua:"парадокс",type:"real"},
+  {en:"automatic",ua:"автоматичний",type:"real"},
+  {en:"aspect",ua:"аспект",type:"real"},
+  {en:"conceptual",ua:"концептуальний",type:"real"},
+  {en:"plan",ua:"план",type:"real"},
+  {en:"principle",ua:"принцип",type:"real"},
+  {en:"object",ua:"об'єкт",type:"real"},
+  {en:"percent",ua:"процент",type:"real"},
+  {en:"tradition",ua:"традиція",type:"real"},
+  {en:"argument",ua:"аргумент",type:"real"},
+  {en:"dynamics",ua:"динаміка",type:"real"},
+  {en:"symbol",ua:"символ",type:"real"},
+  {en:"system",ua:"система",type:"real"},
+  {en:"problem",ua:"проблема",type:"real"},
+  {en:"fact",ua:"факт",type:"real"},
+  {en:"computer",ua:"комп'ютер",type:"real"},
+  {en:"program",ua:"програма",type:"real"},
+  {en:"category",ua:"категорія",type:"real"},
+  {en:"process",ua:"процес",type:"real"},
+  {en:"formalism",ua:"формалізм",type:"real"},
+  {en:"catalog",ua:"каталог",type:"real"},
+  {en:"model",ua:"модель",type:"real"},
+  {en:"paradigm",ua:"парадигма",type:"real"},
+  {en:"intuition",ua:"інтуїція",type:"real"},
+  {en:"algorithm",ua:"алгоритм",type:"real"},
+  {en:"formula",ua:"формула",type:"real"},
+  {en:"realism",ua:"реалізм",type:"real"},
+  {en:"focus",ua:"фокус",type:"real"},
+  {en:"literature",ua:"література",type:"real"},
+  {en:"construction",ua:"конструкція / побудова",type:"partial"},
+  {en:"regular",ua:"регулярний / закономірний",type:"partial"},
+  {en:"address",ua:"адреса / звертання",type:"partial"},
+  {en:"speaker",ua:"спікер / промовець",type:"partial"},
+  {en:"to discuss",ua:"дискутувати / обговорювати",type:"partial"},
+  {en:"operation",ua:"операція / робота",type:"partial"},
+  {en:"final",ua:"фінал / заключний",type:"partial"},
+  {en:"stress",ua:"стрес / наголос",type:"partial"},
+  {en:"pilot",ua:"пілот / лоцман",type:"partial"},
+  {en:"selection",ua:"селекція / вибір",type:"partial"},
+  {en:"collection",ua:"колекція / збір",type:"partial"},
+  {en:"license",ua:"ліцензія / дозвіл",type:"partial"},
+  {en:"correction",ua:"корекція / виправлення",type:"partial"},
+  {en:"progression",ua:"прогресія / просування",type:"partial"},
+  {en:"obstruction",ua:"обструкція / перешкода",type:"partial"},
+  {en:"limit",ua:"ліміт / межа",type:"partial"},
+  {en:"presentation",ua:"презентація / виклад",type:"partial"},
+  {en:"test",ua:"тест / перевірка",type:"partial"},
+  {en:"control",ua:"контроль / керування",type:"partial"},
+  {en:"universal",ua:"універсальний / загальний",type:"partial"},
+  {en:"orientation",ua:"орієнтація / спрямованість",type:"partial"},
+  {en:"technical",ua:"технічний / спеціальний",type:"partial"},
+  {en:"concern",ua:"концерн / увага; стурбованість",type:"partial"},
+  {en:"accurate",ua:"точний (не «акуратний»)",type:"full"},
+  {en:"reason",ua:"причина (не «резон»)",type:"full"},
+  {en:"academic",ua:"університетський, науковий",type:"full"},
+  {en:"paper",ua:"стаття (не «папір»)",type:"full"},
+  {en:"complement",ua:"додаток (не «комплімент»)",type:"full"},
+  {en:"technique",ua:"прийом (не «техніка»)",type:"full"},
+  {en:"elegant",ua:"стрункий (не «елегантний»)",type:"full"},
+  {en:"familiar",ua:"знайомий (не «фамільярний»)",type:"full"},
+  {en:"conference",ua:"конференція / нарада",type:"full"},
+  {en:"notation",ua:"система умовних позначок",type:"full"},
+  {en:"scholar",ua:"вчений (не «школяр»)",type:"full"},
+  {en:"decade",ua:"десятиріччя (не «декада»)",type:"full"},
+  {en:"order",ua:"порядок (не «ордер»)",type:"full"},
+  {en:"expertise",ua:"компетентність (не «експертиза»)",type:"full"},
+  {en:"manuscript",ua:"рукопис (не «манускрипт»)",type:"full"},
+  {en:"objective",ua:"мета (не «об'єктив»)",type:"full"},
+  {en:"intelligence",ua:"розум (не «інтелігенція»)",type:"full"},
+  {en:"composition",ua:"склад (не «композиція»)",type:"full"},
+  {en:"expression",ua:"вираз (не «експресія»)",type:"full"},
+  {en:"anonymous",ua:"невідомий (не «анонімний»)",type:"full"},
+  {en:"criticism",ua:"критичне зауваження",type:"full"},
+  {en:"data",ua:"дані (не «дата»)",type:"full"},
+  {en:"figure",ua:"цифра або малюнок (не «фігура»)",type:"full"},
+  {en:"work / works",ua:"робота / праці; завод",type:"lexi"},
+  {en:"fund / funds",ua:"фонд / фонди; гроші",type:"lexi"},
+  {en:"development / developments",ua:"розвиток / події",type:"lexi"},
+  {en:"industry / industries",ua:"промисловість / галузі",type:"lexi"},
+  {en:"difference / differences",ua:"різниця / розбіжності",type:"lexi"},
+  {en:"damage / damages",ua:"ушкодження / збитки",type:"lexi"},
+  {en:"acceptance",ua:"прийняття, визнання",type:"paronym"},
+  {en:"acceptation",ua:"прийняте значення слова",type:"paronym"},
+  {en:"adherence",ua:"суворе дотримання",type:"paronym"},
+  {en:"adhesion",ua:"склеювання, злипання",type:"paronym"},
+  {en:"advance",ua:"просування, успіх",type:"paronym"},
+  {en:"advancement",ua:"висування (гіпотези тощо)",type:"paronym"},
+  {en:"to affect",ua:"впливати",type:"paronym"},
+  {en:"to effect",ua:"здійснювати",type:"paronym"},
+  {en:"assay",ua:"випробовування, перевірка",type:"paronym"},
+  {en:"essay",ua:"нарис",type:"paronym"},
+  {en:"credible",ua:"ймовірний",type:"paronym"},
+  {en:"creditable",ua:"надійний",type:"paronym"},
+  {en:"definite",ua:"певний",type:"paronym"},
+  {en:"definitive",ua:"остаточний; суттєвий",type:"paronym"},
+  {en:"dependable",ua:"надійний",type:"paronym"},
+  {en:"dependent",ua:"залежний",type:"paronym"},
+  {en:"effective",ua:"дієвий, чинний",type:"paronym"},
+  {en:"efficient",ua:"ефективний",type:"paronym"},
+  {en:"especially",ua:"надто",type:"paronym"},
+  {en:"specially",ua:"спеціально",type:"paronym"},
+  {en:"expedient",ua:"доцільний",type:"paronym"},
+  {en:"expeditious",ua:"терміновий",type:"paronym"},
+  {en:"fatal",ua:"фатальний",type:"paronym"},
+  {en:"fateful",ua:"важливий, вирішальний",type:"paronym"},
+  {en:"forceful",ua:"переконливий",type:"paronym"},
+  {en:"forcible",ua:"примусовий",type:"paronym"},
+  {en:"historic",ua:"такий, що має історичне значення",type:"paronym"},
+  {en:"historical",ua:"такий, що має відношення до історії",type:"paronym"},
+  {en:"human",ua:"людський",type:"paronym"},
+  {en:"humane",ua:"гуманний",type:"paronym"},
+  {en:"judicial",ua:"судовий",type:"paronym"},
+  {en:"judicious",ua:"розсудливий",type:"paronym"},
+  {en:"lay",ua:"класти",type:"paronym"},
+  {en:"lie",ua:"лежати",type:"paronym"},
+  {en:"legislation",ua:"законодавство",type:"paronym"},
+  {en:"legislature",ua:"законодавчий орган",type:"paronym"},
+  {en:"major",ua:"головний",type:"paronym"},
+  {en:"mayor",ua:"мер",type:"paronym"},
+  {en:"policy",ua:"політика",type:"paronym"},
+  {en:"polity",ua:"форма правління",type:"paronym"},
+  {en:"practical",ua:"практичний",type:"paronym"},
+  {en:"practicable",ua:"здійсненний",type:"paronym"},
+  {en:"progress",ua:"прогрес",type:"paronym"},
+  {en:"progression",ua:"просування, рух",type:"paronym"},
+  {en:"qualitative",ua:"якісний",type:"paronym"},
+  {en:"quantitative",ua:"кількісний",type:"paronym"},
+  {en:"quite",ua:"досить, доволі",type:"paronym"},
+  {en:"quiet",ua:"тихий, спокійний",type:"paronym"},
+  {en:"raise",ua:"піднімати, підносити",type:"paronym"},
+  {en:"arise",ua:"підніматися",type:"paronym"},
+  {en:"resort",ua:"рятівний засіб",type:"paronym"},
+  {en:"resource",ua:"ресурс",type:"paronym"},
+  {en:"sensible",ua:"розумний",type:"paronym"},
+  {en:"sensitive",ua:"вразливий",type:"paronym"},
+  {en:"shade",ua:"відтінок",type:"paronym"},
+  {en:"shadow",ua:"тінь",type:"paronym"},
+  {en:"soluble",ua:"розчинний",type:"paronym"},
+  {en:"solvable",ua:"що може бути вирішений",type:"paronym"},
+  {en:"specific",ua:"конкретний",type:"paronym"},
+  {en:"special",ua:"спеціальний",type:"paronym"},
+];
+
+const TYPE_LABELS = {
+  real:"Справжній інтернаціоналізм",
+  partial:"Частковий псевдоінтернаціоналізм",
+  full:"Повний псевдоінтернаціоналізм",
+  lexi:"Лексикалізована форма множини",
+  paronym:"Паронім"
+};
+
+const TYPE_BADGE = {real:"badge-real",partial:"badge-partial",full:"badge-full",lexi:"badge-lexi",paronym:"badge-paronym"};
+
+let currentFilter='all';
+let transQ=[], transIdx=0, transScore=0, transAnswered=false;
+let typeQ=[], typeIdx=0, typeScore=0, typeAnswered=false;
+
+function showTab(t){
+  ['list','trans','type'].forEach(id=>{
+    document.getElementById('tab-'+id).style.display=id===t?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',['list','trans','type'][i]===t);
+  });
+  if(t==='trans'&&transQ.length===0) initTrans();
+  if(t==='type'&&typeQ.length===0) initTypeQ();
+}
+
+function filterType(type,btn){
+  currentFilter=type;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderList();
+}
+
+function renderList(){
+  const grid=document.getElementById('word-grid');
+  const filtered=currentFilter==='all'?WORDS:WORDS.filter(w=>w.type===currentFilter);
+  grid.innerHTML=filtered.map(w=>`
+    <div class="word-card">
+      <div class="word-en">${w.en}</div>
+      <div class="word-ua">${w.ua}</div>
+      <span class="badge ${TYPE_BADGE[w.type]}">${TYPE_LABELS[w.type]}</span>
+    </div>`).join('');
+}
+
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function getWrongOptions(correct,count){
+  const pool=WORDS.filter(w=>w.ua!==correct).map(w=>w.ua);
+  return shuffle(pool).slice(0,count);
+}
+
+function initTrans(){
+  transQ=shuffle(WORDS).slice(0,20);
+  transIdx=0;transScore=0;transAnswered=false;
+  renderTransQ();
+}
+
+function renderTransQ(){
+  const c=document.getElementById('trans-content');
+  if(transIdx>=transQ.length){
+    const pct=Math.round((transScore/transQ.length)*100);
+    c.innerHTML=`<div class="score-box">
+      <div class="score-label">Ваш результат</div>
+      <div class="score-num">${transScore} / ${transQ.length}</div>
+      <div class="score-label">${pct}% правильних відповідей &nbsp;·&nbsp; ${transScore>=16?'Відмінно!':transScore>=12?'Добре!':transScore>=8?'Непогано, ще потренуйтесь':'Потрібно більше практики'}</div>
+      <button class="restart-btn" onclick="initTrans()">Спробувати ще раз</button>
+    </div>`;
+    return;
+  }
+  const w=transQ[transIdx];
+  const wrongs=getWrongOptions(w.ua,3);
+  const opts=shuffle([w.ua,...wrongs]);
+  const pct=Math.round((transIdx/transQ.length)*100);
+  document.getElementById('trans-prog-label').textContent=`${transIdx+1} / ${transQ.length}`;
+  document.getElementById('trans-prog-fill').style.width=pct+'%';
+  document.getElementById('trans-score-label').textContent=transScore+' ✓';
+  c.innerHTML=`<div class="q-card">
+    <div class="q-word">${w.en}</div>
+    <div class="q-meta">${TYPE_LABELS[w.type]}</div>
+    <div class="options">
+      ${opts.map((o,i)=>`<button class="opt" id="topt-${i}" onclick="checkTrans(this,'${o.replace(/'/g,"&#39;")}','${w.ua.replace(/'/g,"&#39;")}')">${o}</button>`).join('')}
+    </div>
+    <div id="trans-explain" class="explain"></div>
+    <button class="next-btn" id="trans-next" onclick="nextTrans()">Наступне →</button>
+  </div>`;
+}
+
+function checkTrans(btn,chosen,correct){
+  if(transAnswered)return;transAnswered=true;
+  const isRight=chosen===correct;
+  if(isRight)transScore++;
+  document.querySelectorAll('.opt').forEach(b=>{
+    if(b.textContent===correct)b.classList.add('correct');
+    else if(b===btn&&!isRight)b.classList.add('wrong');
+    b.disabled=true;
+  });
+  const ex=document.getElementById('trans-explain');
+  ex.style.display='block';
+  ex.textContent=isRight?'✓ Правильно!':'✗ Правильна відповідь: '+correct;
+  ex.style.color=isRight?'var(--green)':'var(--red)';
+  document.getElementById('trans-next').style.display='inline-block';
+}
+
+function nextTrans(){transIdx++;transAnswered=false;renderTransQ();}
+
+function initTypeQ(){
+  typeQ=shuffle(WORDS).slice(0,20);
+  typeIdx=0;typeScore=0;typeAnswered=false;
+  renderTypeQ();
+}
+
+function renderTypeQ(){
+  const c=document.getElementById('type-content');
+  if(typeIdx>=typeQ.length){
+    const pct=Math.round((typeScore/typeQ.length)*100);
+    c.innerHTML=`<div class="score-box">
+      <div class="score-label">Ваш результат</div>
+      <div class="score-num">${typeScore} / ${typeQ.length}</div>
+      <div class="score-label">${pct}% правильних відповідей &nbsp;·&nbsp; ${typeScore>=16?'Відмінно!':typeScore>=12?'Добре!':typeScore>=8?'Непогано, ще потренуйтесь':'Потрібно більше практики'}</div>
+      <button class="restart-btn" onclick="initTypeQ()">Спробувати ще раз</button>
+    </div>`;
+    return;
+  }
+  const w=typeQ[typeIdx];
+  const pct=Math.round((typeIdx/typeQ.length)*100);
+  document.getElementById('type-prog-label').textContent=`${typeIdx+1} / ${typeQ.length}`;
+  document.getElementById('type-prog-fill').style.width=pct+'%';
+  document.getElementById('type-score-label').textContent=typeScore+' ✓';
+  c.innerHTML=`<div class="q-card">
+    <div class="q-word">${w.en}</div>
+    <div class="q-meta" style="margin-bottom:0.5rem">Переклад: <strong>${w.ua}</strong></div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:1rem">До якого типу належить це слово?</div>
+    <div class="type-opts">
+      ${Object.keys(TYPE_LABELS).map(t=>`<button class="type-btn" id="tyopt-${t}" onclick="checkType(this,'${t}','${w.type}')">${TYPE_LABELS[t]}</button>`).join('')}
+    </div>
+    <div id="type-explain" class="explain"></div>
+    <button class="next-btn" id="type-next" onclick="nextType()">Наступне →</button>
+  </div>`;
+}
+
+function checkType(btn,chosen,correct){
+  if(typeAnswered)return;typeAnswered=true;
+  const isRight=chosen===correct;
+  if(isRight)typeScore++;
+  Object.keys(TYPE_LABELS).forEach(t=>{
+    const b=document.getElementById('tyopt-'+t);
+    if(t===correct)b.classList.add('correct');
+    else if(t===chosen&&!isRight)b.classList.add('wrong');
+    b.disabled=true;
+  });
+  const ex=document.getElementById('type-explain');
+  ex.style.display='block';
+  ex.textContent=isRight?'✓ Правильно!':'✗ Правильний тип: '+TYPE_LABELS[correct];
+  ex.style.color=isRight?'var(--green)':'var(--red)';
+  document.getElementById('type-next').style.display='inline-block';
+}
+
+function nextType(){typeIdx++;typeAnswered=false;renderTypeQ();}
+
+renderList();
+</script>
+</body>
+</html>
